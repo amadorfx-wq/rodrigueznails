@@ -1,7 +1,0 @@
-﻿{
-  "rewrites": [
-    { "source": "/gallery", "destination": "/gallery.html" },
-    { "source": "/blog",    "destination": "/blog.html"    },
-    { "source": "/booking", "destination": "/booking.html" }
-  ]
-}
