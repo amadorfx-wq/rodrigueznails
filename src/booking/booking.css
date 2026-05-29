@@ -16,6 +16,7 @@
   gap: 0;
   margin-bottom: var(--space-2xl);
   position: relative;
+  overflow-x: clip; /* FIX: contains absolute-positioned connector lines without creating a scroll container */
 }
 .rn-booking-step {
   display: flex;
@@ -24,6 +25,7 @@
   gap: .5rem;
   flex: 1;
   position: relative;
+  min-width: 0; /* FIX: prevents flex items from expanding past their parent */
 }
 .rn-booking-step__num {
   width: 38px; height: 38px;
@@ -47,8 +49,20 @@
 .rn-booking-step--done .rn-booking-step__line { background: var(--rose); }
 
 /* Content */
-.rn-booking-content { max-width: 800px; margin: 0 auto; }
+.rn-booking-content {
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;   /* FIX: explicit width prevents block-level expansion outside container */
+  min-width: 0;  /* FIX: prevents flex/grid child blowout */
+}
 .rn-booking-content h2 { margin-bottom: var(--space-xl); }
+
+.rn-booking-step-hint {
+  font-size: .85rem;
+  color: var(--taupe);
+  margin-bottom: var(--space-xl);
+  margin-top: calc(-1 * var(--space-md));
+}
 
 /* Service list */
 .rn-booking-services { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-md); margin-bottom: var(--space-2xl); }
@@ -65,7 +79,17 @@
   gap: .4rem;
 }
 .rn-booking-service-btn:hover { border-color: var(--rose); box-shadow: var(--shadow-sm); }
-.rn-booking-service-btn--active { border-color: var(--rose); background: var(--rose-light); box-shadow: 0 0 0 2px var(--rose); }
+.rn-booking-service-btn--active {
+  border-color: var(--rose);
+  background: var(--rose-light);
+  box-shadow: 0 0 0 2px var(--rose);
+  animation: pulse-select .35s var(--ease);
+}
+@keyframes pulse-select {
+  0%   { box-shadow: 0 0 0 0 transparent; }
+  50%  { box-shadow: 0 0 0 7px hsl(345,60%,88%); }
+  100% { box-shadow: 0 0 0 2px var(--rose); }
+}
 .rn-booking-service-btn__main { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .rn-booking-service-btn__name { font-size: .9rem; font-weight: 600; color: var(--ink); font-family: var(--font-sans); }
 .rn-booking-service-btn__price { font-family: var(--font-serif); font-size: 1.25rem; color: var(--rose); font-weight: 400; }
@@ -77,6 +101,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap; /* FIX: prevents overflow when service name is long on narrow screens */
+  gap: var(--space-sm);
   background: var(--rose-light);
   border: 1px solid hsl(345,60%,86%);
   border-radius: var(--radius-md);
@@ -222,7 +248,11 @@
   text-align: left;
 }
 .rn-booking-slot:hover:not(:disabled) { border-color: var(--rose); background: var(--rose-light); }
-.rn-booking-slot--active { border-color: var(--rose); background: var(--rose); }
+.rn-booking-slot--active {
+  border-color: var(--rose);
+  background: var(--rose);
+  animation: pulse-select .35s var(--ease);
+}
 .rn-booking-slot--full { opacity: .55; cursor: not-allowed; background: hsl(0,0%,96%); border-style: dashed; }
 .rn-booking-slot__label { font-size: 1rem; font-weight: 700; color: var(--ink); font-family: var(--font-serif); }
 .rn-booking-slot--active .rn-booking-slot__label { color: #fff; }
@@ -257,7 +287,19 @@
 .rn-booking-error { color: hsl(0,65%,50%); font-size: .85rem; background: hsl(0,80%,97%); border: 1px solid hsl(0,60%,88%); border-radius: var(--radius-sm); padding: .75rem 1rem; }
 
 /* Nav buttons */
-.rn-booking-nav { display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-xl); }
+.rn-booking-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-xl);
+  flex-wrap: wrap; /* FIX: prevents button row from overflowing on narrow viewports */
+  gap: var(--space-sm);
+}
+.rn-booking-nav__hint {
+  font-size: .78rem;
+  color: var(--taupe);
+  font-style: italic;
+}
 .btn:disabled { opacity: .4; pointer-events: none; }
 
 /* Loading spinner */
@@ -309,6 +351,13 @@
 .rn-booking-confirm__details strong { font-size: .95rem; color: var(--ink); font-weight: 500; }
 .rn-booking-confirm__price { font-family: var(--font-serif); font-size: 1.2rem; color: var(--rose); font-weight: 400; }
 .rn-booking-confirm__actions { display: flex; gap: var(--space-md); justify-content: center; flex-wrap: wrap; }
+
+/* FIX: Section-level structural containment.
+   overflow-x: clip recorta sin crear un BFC ni afectar position:sticky.
+   Es la alternativa correcta vs. overflow:hidden en body. */
+.rn-booking-form {
+  overflow-x: clip;
+}
 
 /* Responsive */
 @media (max-width: 768px) {
